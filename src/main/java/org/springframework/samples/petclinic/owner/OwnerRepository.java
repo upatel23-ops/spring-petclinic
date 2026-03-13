@@ -67,6 +67,17 @@ public interface OwnerRepository extends Repository<Owner, Integer> {
 	Owner findById(@Param("id") Integer id);
 
 	/**
+	 * Retrieve an {@link Owner} from the data store by id, eagerly fetching pets with
+	 * their types and visits in a single query. Use this for the owner detail page where
+	 * the full object graph is needed.
+	 * @param id the id to search for
+	 * @return the fully-initialized {@link Owner} if found
+	 */
+	@Query("SELECT DISTINCT owner FROM Owner owner LEFT JOIN FETCH owner.pets p LEFT JOIN FETCH p.type LEFT JOIN FETCH p.visits WHERE owner.id = :id")
+	@Transactional(readOnly = true)
+	Owner findByIdWithPetsAndVisits(@Param("id") Integer id);
+
+	/**
 	 * Save an {@link Owner} to the data store, either inserting or updating it.
 	 * @param owner the {@link Owner} to save
 	 */

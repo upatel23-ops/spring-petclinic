@@ -20,6 +20,9 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Repository class for <code>Owner</code> domain objects. All method names are compliant
@@ -58,5 +61,16 @@ public interface OwnerRepository extends JpaRepository<Owner, Integer> {
 	 * input for id)
 	 */
 	Optional<Owner> findById(Integer id);
+
+	/**
+	 * Retrieve an {@link Owner} from the data store by id, eagerly fetching pets with
+	 * their types and visits in a single query. Use this for the owner detail page where
+	 * the full object graph is needed.
+	 * @param id the id to search for
+	 * @return an {@link Optional} containing the fully-initialized {@link Owner} if found
+	 */
+	@Query("SELECT DISTINCT owner FROM Owner owner LEFT JOIN FETCH owner.pets p LEFT JOIN FETCH p.type LEFT JOIN FETCH p.visits WHERE owner.id = :id")
+	@Transactional(readOnly = true)
+	Optional<Owner> findByIdWithPetsAndVisits(@Param("id") Integer id);
 
 }
